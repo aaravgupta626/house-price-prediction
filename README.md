@@ -1,7 +1,7 @@
 # House Price Prediction
 
 Predicting house prices (INR) from 545 listings with ordinary least squares and
-multiple linear regression — EDA, feature encoding, an OLS fit, a scikit-learn
+multiple linear regression - EDA, feature encoding, an OLS fit, a scikit-learn
 regression, recursive feature elimination (RFE) to the 7 most useful features, and
 residual diagnostics.
 
@@ -10,13 +10,13 @@ residual diagnostics.
 You are selling your house and want a fair estimate of its price. Given a listing's
 area, room counts and amenities (main-road access, guest room, basement, hot-water
 heating, air conditioning, parking, preferred area, furnishing status), can a linear
-model predict the price — and which features actually drive it?
+model predict the price - and which features actually drive it?
 
 ## Method
 
 **Ordinary least squares (OLS).** The model is `price = β₀ + β₁x₁ + … + βₚxₚ + ε`.
 Least squares chooses the coefficients that minimise the sum of squared residuals,
-Σ(yᵢ − ŷᵢ)². In matrix form, β̂ = (XᵀX)⁻¹Xᵀy — which only has a unique solution when
+Σ(yᵢ − ŷᵢ)². In matrix form, β̂ = (XᵀX)⁻¹Xᵀy - which only has a unique solution when
 XᵀX is invertible, i.e. when no predictor is an exact linear combination of the
 others. (That condition is exactly what broke in the original analysis; see
 "What was fixed" below.)
@@ -28,7 +28,7 @@ feature cannot inflate the score:
 adj-R² = 1 − (1 − R²)·(n − 1)/(n − p − 1)
 
 where n is the number of observations the model was fit on and p the number of
-predictors. It is computed here from the fitted model's own R² — never from a
+predictors. It is computed here from the fitted model's own R² - never from a
 hardcoded number.
 
 **Multicollinearity.** When predictors are strongly correlated (or, worse, exactly
@@ -47,7 +47,7 @@ checked with residual histograms and residuals-vs-price scatter plots.
 
 ## Results (verified by re-running the corrected pipeline, 2026-12-04)
 
-One 67/33 train/test split (`random_state=2`, 365 train / 180 test rows — the same
+One 67/33 train/test split (`random_state=2`, 365 train / 180 test rows - the same
 split the original analysis used). All models are fit on the training split only.
 
 ### OLS regression, all 13 features (statsmodels, train split)
@@ -80,7 +80,7 @@ are in the model.
 
 Selected: `bathrooms`, `mainroad`, `guestroom`, `hotwaterheating`,
 `airconditioning`, `prefarea`, `furnishingstatus_unfurnished`.
-Intercept: **1,533,899** (sane — see "What was fixed").
+Intercept: **1,533,899** (sane - see "What was fixed").
 
 | | Train | Test |
 |---|---|---|
@@ -95,7 +95,7 @@ out-of-sample variance, versus about two-thirds for the full model.
 ### Residuals (RFE model, test set)
 
 Mean ≈ 75,000, standard deviation ≈ 1,362,000, skew 0.93. Residuals are roughly
-centred on zero but right-skewed, and their spread widens as price grows — mild
+centred on zero but right-skewed, and their spread widens as price grows - mild
 heteroscedasticity, typical for prices: the linear model under-fits expensive
 houses. Prices are right-skewed overall (mean ≈ 4.77M, range 1.75M–13.3M INR).
 
@@ -105,7 +105,7 @@ The original notebook ran end-to-end, but three things in it were wrong. All thr
 are fixed here, and the notebook documents each one where it occurs.
 
 1. **Adjusted R² came from a hardcoded number.** The original cell set `r2 = 0.682`
-   by hand and computed adjusted R² from that (printing 0.669 — while the markdown
+   by hand and computed adjusted R² from that (printing 0.669 - while the markdown
    answer next to it claimed 0.676, matching neither the code output nor the OLS
    summary's 0.674). The corrected value uses the fitted model's actual R²:
    train R² 0.6977 with n = 365, p = 13 gives **adjusted R² = 0.6865**, which
@@ -113,18 +113,18 @@ are fixed here, and the notebook documents each one where it occurs.
 
 2. **The RFE intercept of −1.11e+20 was a dummy-variable trap.** The original
    one-hot encoding kept all three furnishing dummies (`furnished`,
-   `semi-furnished`, `unfurnished`), which sum to 1 on every row — exactly
+   `semi-furnished`, `unfurnished`), which sum to 1 on every row - exactly
    collinear with the intercept. The design matrix was rank-deficient
    (rank 14 of 15 columns with the constant; condition number 1.31e+19, and the
    OLS summary itself warned of a near-zero eigenvalue). With a singular matrix
    the least-squares solution is not unique: shifting all three dummy
    coefficients by +c and the intercept by −c leaves every prediction unchanged
    (verified: max prediction change ≈ 1e-9), so the solver is free to land
-   anywhere — in the 2020 run it landed on intercept −1.11e+20 with the three
+   anywhere - in the 2020 run it landed on intercept −1.11e+20 with the three
    dummy coefficients at +1.11e+20. Predictions still looked fine (the huge terms
    cancel), but the coefficients were meaningless, and the huge |coefficients|
    also corrupted RFE's ranking, which kept all three collinear dummies.
-   **Fix:** `drop_first=True` — `furnished` is now the reference category, the
+   **Fix:** `drop_first=True` - `furnished` is now the reference category, the
    matrix is full rank (condition number 3.5e+04), the RFE intercept is
    1,533,899, and the remaining dummies read as price differences relative to a
    furnished house. RFE now selects a sensible set (mainroad and guestroom in
@@ -132,12 +132,12 @@ are fixed here, and the notebook documents each one where it occurs.
 
 3. **The all-features model was fit on the full data, then scored on the splits.**
    The original `LinearRegression().fit(x, y)` used all 545 rows, so its "test"
-   R² of 0.654 was not an honest out-of-sample score — the test rows had already
+   R² of 0.654 was not an honest out-of-sample score - the test rows had already
    influenced the coefficients. **Fix:** everything is fit on the 365-row training
    split only. The honest numbers are train R² 0.6977 / test R² 0.6415. (The
    original's train R² 0.6955 / test R² 0.6537 were reproduced exactly on the
-   bundled data as a sanity check that the dataset is identical — see
-   `data/README.md` — then discarded in favour of the corrected fit.)
+   bundled data as a sanity check that the dataset is identical - see
+   `data/README.md` - then discarded in favour of the corrected fit.)
 
 Two smaller cleanups: the EDA plots are consolidated into loops instead of seven
 near-identical cells, and the hand-rolled normal-density scatter for the price
@@ -164,7 +164,7 @@ scikit-learn 1.9.1, statsmodels 0.15.0, matplotlib 3.11.2, seaborn 0.13.2.
 
 ## Data
 
-`data/Housing.csv` — 545 listings, 13 columns, no missing values. The original
+`data/Housing.csv` - 545 listings, 13 columns, no missing values. The original
 S3 URL is dead (bucket deleted), so the file is bundled from a public mirror of
 the identical dataset and verified row-for-row against the original notebook's
 saved outputs. Full provenance in [`data/README.md`](data/README.md).
