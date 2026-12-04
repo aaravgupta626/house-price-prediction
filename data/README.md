@@ -1,10 +1,10 @@
 # Data
 
-`Housing.csv` — 545 house listings, 13 columns, no missing values.
+`Housing.csv` - 545 house listings, 13 columns, no missing values.
 
 | Column | Meaning |
 |---|---|
-| `price` | Sale price (INR) — the target |
+| `price` | Sale price (INR) - the target |
 | `area` | Area in square feet |
 | `bedrooms`, `bathrooms`, `stories` | Room / floor counts |
 | `mainroad`, `guestroom`, `basement`, `hotwaterheating`, `airconditioning`, `prefarea` | Yes/no features |
