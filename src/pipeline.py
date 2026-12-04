@@ -1,4 +1,4 @@
-"""House price prediction — corrected regression pipeline.
+"""House price prediction - corrected regression pipeline.
 
 Predicts house prices (INR) from 545 listings using ordinary least squares
 and multiple linear regression, with recursive feature elimination (RFE) and
