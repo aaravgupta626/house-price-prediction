@@ -108,11 +108,11 @@ code("""df_raw.corr(numeric_only=True)["price"].sort_values(ascending=False)""")
 md("""## 3. Feature encoding
 
 Binary yes/no features map to 1/0. `furnishingstatus` is one-hot encoded with
-`drop_first=True` — see the note below, this matters.
+`drop_first=True` - see the note below, this matters.
 
 > **Why one dummy is dropped.** The original analysis kept all three furnishing dummies
 > (`furnished`, `semi-furnished`, `unfurnished`). They sum to 1 on every row, so they are
-> perfectly collinear with the intercept — the classic dummy-variable trap. The design
+> perfectly collinear with the intercept - the classic dummy-variable trap. The design
 > matrix became rank-deficient (rank 14 for 15 columns including the constant; condition
 > number ~1e19), and the least-squares solution was no longer unique: the RFE model's
 > intercept came out as **−1.11e+20**, with the three furnishing coefficients at +1.11e+20
@@ -127,7 +127,7 @@ df.head()""")
 
 md("""## 4. Train/test split
 
-One split for the whole analysis (33% test, `random_state=2` — the same split the original
+One split for the whole analysis (33% test, `random_state=2` - the same split the original
 analysis used, so the numbers stay comparable). Everything from here on is fit on the
 training rows only.
 """)
@@ -148,7 +148,7 @@ only.
 code("""ols_model = fit_ols(X_train, y_train)
 print(ols_model.summary())""")
 
-md("""### Adjusted R² — computed from the actual model score
+md("""### Adjusted R² - computed from the actual model score
 
 The original notebook computed adjusted R² from a hardcoded `r2 = 0.682`. The correct
 value comes from the fitted model's own R² with
@@ -165,7 +165,7 @@ print(f"n = {n}, p = {p}")""")
 md("""## 6. Multiple linear regression (scikit-learn), all features
 
 The original analysis fit this model on the **full** dataset and then scored it on the
-train/test splits — the test scores were not honest out-of-sample scores, because the test
+train/test splits - the test scores were not honest out-of-sample scores, because the test
 rows had already been used to fit the coefficients. Here the model is fit on the training
 split only.
 """)
@@ -183,7 +183,7 @@ for split, m in results_all.items():
 md("""## 7. Recursive feature elimination (RFE)
 
 First, the features moderately-to-highly correlated with price (|r| > 0.2), then RFE with a
-linear estimator to pick the top 7 — fit on the training split only.
+linear estimator to pick the top 7 - fit on the training split only.
 """)
 
 code("""corr_dict = {}
@@ -233,7 +233,7 @@ plt.show()""")
 md("""## 9. Homoscedasticity check
 
 Residuals plotted against the actual price: constant variance (homoscedasticity) would show
-a formless cloud. Here the spread widens as price grows — mild heteroscedasticity, which is
+a formless cloud. Here the spread widens as price grows - mild heteroscedasticity, which is
 typical for prices and is one reason the "What I'd do next" section in the README suggests
 modelling log(price).
 """)
@@ -255,7 +255,7 @@ md("""## Conclusions
   area and hot-water heating also add large premiums.
 - The all-features model explains about two-thirds of price variance out of sample; the
   7-feature RFE model explains about half, trading accuracy for simplicity.
-- Residuals are roughly centred on zero but fan out at higher prices — the linear model
+- Residuals are roughly centred on zero but fan out at higher prices - the linear model
   under-fits expensive houses.
 
 See `README.md` for the full results table, the three corrections made to the original
