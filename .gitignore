@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.venv*/
+.venv-build/
+.ipynb_checkpoints/
+.DS_Store
